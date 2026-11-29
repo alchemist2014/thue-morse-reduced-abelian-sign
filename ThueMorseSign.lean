@@ -435,6 +435,71 @@ theorem rho_sign (n : ℕ) (hn : 1 ≤ n) :
   rw [e1, e2]
   omega
 
+/-! ### Closed form, ρ(4n), unboundedness -/
+
+lemma sum_w (x y : ℕ) (h : x ≤ y + 1) :
+    ∑ a ∈ Finset.Icc x y, w (a + 1) = (y + 1 - x) + (y + 2) / 2 - (x + 1) / 2 := by
+  induction y with
+  | zero =>
+    rcases (show x = 0 ∨ x = 1 by omega) with rfl | rfl
+    · simp [w]
+    · simp
+  | succ y ih =>
+    rcases Nat.lt_or_ge (y + 1) x with hx | hx
+    · have : x = y + 2 := by omega
+      subst this; simp; omega
+    · rw [Finset.sum_Icc_succ_top hx, ih (by omega)]
+      unfold w; split_ifs <;> omega
+
+/-- **Closed form**: ρ(L+1) = (H − L + 1) + ⌊(H+2)/2⌋ − ⌊(L+1)/2⌋ with (L, H) = `lh L`. -/
+theorem rho_closed (L : ℕ) :
+    rho (L + 1) = ((lh L).2 + 1 - (lh L).1) + ((lh L).2 + 2) / 2 - ((lh L).1 + 1) / 2 := by
+  obtain ⟨f1, f2⟩ := facts (alternations_eq_Icc L)
+  rw [rho_succ, sum_w _ _ (by omega)]
+
+/-- **ρ(4n) in terms of lo n, hi n** (cf. the paper's request for a recursion for ρ(4n)). -/
+theorem rho_four_mul (n : ℕ) (hn : 1 ≤ n) :
+    rho (4 * n) = ((lh n).2 + 2 - (lh n).1) + ((lh n).2 + 2) / 2 - (lh n).1 / 2 := by
+  obtain ⟨f1, f2⟩ := facts (alternations_eq_Icc n)
+  rw [show 4 * n = (4 * n - 1) + 1 by omega, rho_closed, lh_4n1' n hn]
+  omega
+
+/-- **A recursion for ρ(4n) and ρ(4n+2)** in terms of ρ(n+1) and the endpoint parities. -/
+theorem rho_four_mul_rec (n : ℕ) (hn : 1 ≤ n) :
+    rho (4 * n) = rho (n + 1) + 1 + (lh n).1 % 2 ∧
+    rho (4 * n + 2) = rho (n + 1) + 1 + (lh n).2 % 2 := by
+  obtain ⟨f1, f2⟩ := facts (alternations_eq_Icc n)
+  have h4 := rho_four_mul n hn
+  have h1 := rho_closed n
+  have h42 : rho (4 * n + 2) = ((lh (4 * n + 1)).2 + 1 - (lh (4 * n + 1)).1) +
+      ((lh (4 * n + 1)).2 + 2) / 2 - ((lh (4 * n + 1)).1 + 1) / 2 := rho_closed (4 * n + 1)
+  rw [lh_4n1 n hn] at h42
+  constructor <;> omega
+
+/-- b 0 = 1, b (j+1) = 4 b j + 1. -/
+def b : ℕ → ℕ
+  | 0 => 1
+  | j + 1 => 4 * b j + 1
+
+lemma b_pos (j : ℕ) : 1 ≤ b j := by cases j <;> simp [b]
+
+lemma width_b (j : ℕ) : (lh (b j)).2 = (lh (b j)).1 + j + 1 := by
+  induction j with
+  | zero => simp [b, lh]
+  | succ j ih => rw [b, lh_4n1 _ (b_pos j)]; simp only; omega
+
+/-- **ρ is unbounded** (hence not k-automatic for any k; this consequence was first written up,
+without a kernel check, by the-omega-institute/trureturing). -/
+theorem rho_unbounded (M : ℕ) : ∃ L, M < rho L := by
+  refine ⟨b M + 1, ?_⟩
+  rw [rho_closed]
+  have := width_b M
+  omega
+
 end ThueMorseSign
 
 #print axioms ThueMorseSign.rho_sign
+#print axioms ThueMorseSign.rho_closed
+#print axioms ThueMorseSign.rho_four_mul
+#print axioms ThueMorseSign.rho_four_mul_rec
+#print axioms ThueMorseSign.rho_unbounded

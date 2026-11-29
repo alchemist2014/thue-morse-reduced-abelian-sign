@@ -9,4 +9,4 @@ D="${1:-$HERE/.fc}"
 cd "$D" && git checkout -q "$WANT"
 lake exe cache get
 lake env lean "$HERE/ThueMorseSign.lean"
-# Expected: 'ThueMorseSign.rho_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+# Expected: rho_sign, rho_closed, rho_four_mul, rho_four_mul_rec, rho_unbounded each depend on axioms: [propext, Classical.choice, Quot.sound]

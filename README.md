@@ -22,6 +22,13 @@ So the difference is +1 iff H(n) is odd and L(n) even, −1 iff L(n) is odd and 
 the 2-automatic recursion p(2m) = q(m), q(2m) = p(m), p(2m+1) = 1 − q(m+1), q(2m+1) = 1 − p(m).
 Along the way (`rho_succ`): ρ(n+1) = Σ_{r = L(n)+1}^{H(n)+1} (1 + (r mod 2)).
 
+Added 2026-11-29:
+- `rho_closed`: ρ(L+1) = (H − L + 1) + ⌊(H+2)/2⌋ − ⌊(L+1)/2⌋ with (L, H) = (L(L), H(L)).
+- `rho_four_mul`: for n ≥ 1, ρ(4n) = (H(n) − L(n) + 2) + ⌊(H(n)+2)/2⌋ − ⌊L(n)/2⌋.
+- `rho_four_mul_rec`: for n ≥ 1, ρ(4n) = ρ(n+1) + 1 + (L(n) mod 2) and ρ(4n+2) = ρ(n+1) + 1 + (H(n) mod 2).
+- `rho_unbounded`: ρ is unbounded (so not k-automatic for any k). This consequence was first written up,
+  without a kernel check, in the-omega-institute/trureturing (Library/Words/campbell2025reduced.md).
+
 `rho` is defined directly from the paper's definition: the number of distinct multisets of run-reduced factors
 (two lists are rearrangements of each other iff their multisets agree). The Thue–Morse word `tm` is checked against
 binary digit sums (`tm_eq_digits`).
@@ -30,7 +37,7 @@ binary digit sums (`tm_eq_digits`).
 
     ./verify.sh
 
-Expected: `'ThueMorseSign.rho_sign' depends on axioms: [propext, Classical.choice, Quot.sound]` (no `sorry`).
+Expected: `rho_sign`, `rho_closed`, `rho_four_mul`, `rho_four_mul_rec` and `rho_unbounded` each depend on axioms `[propext, Classical.choice, Quot.sound]` (no `sorry`).
 Checked in a fresh clone on 2026-11-29. Numerically, ρ from the formula agrees with brute force for n ≤ 100.
 
 ## Credit and provenance
