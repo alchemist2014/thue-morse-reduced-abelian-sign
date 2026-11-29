@@ -33,6 +33,10 @@ Added 2026-11-29:
 (two lists are rearrangements of each other iff their multisets agree). The Thue–Morse word `tm` is checked against
 binary digit sums (`tm_eq_digits`).
 
+## Paper
+
+`thue-morse-sign.pdf` (source `thue-morse-sign.tex`); archived on Zenodo, DOI [10.5281/zenodo.24652305](https://doi.org/10.5281/zenodo.24652305).
+
 ## Verification
 
     ./verify.sh

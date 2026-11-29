@@ -1,0 +1,188 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\emergencystretch=3em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tm}{\mathbf{t}}
+\newcommand{\red}{\operatorname{red}}
+\newcommand{\lo}{\ell}
+\newcommand{\hi}{h}
+
+\title[The sign in the reduced abelian complexity of Thue--Morse]{The sign of $\rho(4n+2)-\rho(4n)$ for the reduced abelian complexity of the Thue--Morse word}
+
+\author{Jamar Johnson}
+\address{Independent researcher}
+
+\date{November 2026}
+
+\begin{document}
+
+\begin{abstract}
+Campbell, Currie and Rampersad introduced the reduced abelian complexity $\rho$ of an infinite word. For the Thue--Morse word they conjectured that $|\rho(4n+2)-\rho(4n)|\in\{0,1\}$ according to an explicit condition, and asked how the sign of this difference can be determined. Writing $\lo(n)$ and $\hi(n)$ for the least and greatest number of letter changes in a Thue--Morse factor of length $n+1$, we show that $\rho(4n+2)-\rho(4n)=(\hi(n)\bmod 2)-(\lo(n)\bmod 2)$ for $n\ge 1$. The same description gives a closed form for $\rho$ in terms of $\lo$ and $\hi$ and the recursion $\rho(4n)=\rho(n+1)+1+(\lo(n)\bmod 2)$, and shows that $\rho$ is $2$-regular and unbounded (unboundedness was noted earlier, without a formal proof, by the \texttt{trureturing} project). The interval, counting, sign, closed-form, recursion and unboundedness statements are formalized in Lean~4 with Mathlib; the $2$-regularity argument is not formalized.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a nonempty finite word $w$, let $\red(w)$ be the word obtained by collapsing every maximal run $c\cdots c$ of a letter $c$ to the single letter $c$. Following Campbell, Currie and Rampersad~\cite{CCR}, the \emph{reduced abelian complexity} $\rho_{\mathbf{x}}(n)$ of an infinite word $\mathbf{x}$ is the number of classes of length-$n$ factors of $\mathbf{x}$, where two factors $u,v$ are identified when $\red(u)$ is a rearrangement of $\red(v)$. We index the Thue--Morse word from $0$, $\tm=t_0t_1t_2\cdots=0110100110010110\cdots$, so that $t_m$ is the parity of the binary digit sum of $m$, and write $\rho=\rho_{\tm}$. Its values for $n\ge1$ begin
+\[
+(\rho(n))_{n\ge1}=(2, 3, 3, 4, 3, 5, 4, 5, 3, 4, 5, 6, 4, 6, 5, 4, 3, 5, 4, \dots),
+\]
+which is sequence (10) of~\cite{CCR}.
+
+In the concluding section of~\cite{CCR} the authors observe that, apparently, $\rho(2n+1)=\rho(n+1)$ and
+\begin{equation}\label{eq:11}
+|\rho(4n+2)-\rho(4n)| = \begin{cases} 0 & \text{if } t_{n}=t_{3n},\\ 1 & \text{otherwise.}\end{cases}
+\end{equation}
+This is their equation (11), where letters are indexed from $1$ and the condition reads $t_{n+1}=t_{3n+1}$; in our $0$-indexed notation it is $t_n=t_{3n}$. They write that it is unclear how the sign of $\rho(4n+2)-\rho(4n)$ could be evaluated explicitly in the nonzero case and leave this as an open problem, together with a recursion for $\rho(4n)$, a proof of~\eqref{eq:11}, and a proof that $\rho$ is not $k$-automatic.
+
+The odd recurrence and~\eqref{eq:11} were subsequently formalized in Lean by the Omega Institute's \texttt{trureturing} project~\cite{Omega}. Its accompanying notes also deduce, informally, that $\rho$ is unbounded and hence not $k$-automatic for any $k\ge 2$, and state that the project does not determine the sign or a recursion for $\rho(4n)$.
+
+For background on automatic and regular sequences we refer to the book of Allouche and Shallit~\cite{AS03}. The quantities we use are classical. The number of letter changes in a factor of $\tm$ is a window sum of the period-doubling word $d$ (Section~\ref{sec:changes}), so $\hi(n)-\lo(n)+1$ is the abelian complexity of the period-doubling word at length $n$. Its $2$-regularity and recurrences for it were obtained by Karhumäki, Saarela and Zamboni~\cite{KSZ} and by Blanchet-Sadri, Currie, Rampersad and Fox~\cite{BCRF}; see also Parreau, Rigo, Rowland and Vandomme~\cite{PRRV} and Greinecker~\cite{Gr}. We give a self-contained proof of the recursion for the two endpoints in Proposition~\ref{prop:interval}, because the sign depends on the endpoints individually and not only on their difference. Our contribution is the following.
+
+\begin{theorem}\label{thm:main}
+Define $\lo,\hi:\mathbb{N}\to\mathbb{N}$ by $\lo(0)=\hi(0)=0$, $\lo(1)=0$, $\hi(1)=1$ and, for $m\ge1$,
+\begin{align*}
+\lo(2m)&=2m-\hi(m), & \hi(2m)&=2m-\lo(m),\\
+\lo(2m+1)&=2m+1-\hi(m+1), & \hi(2m+1)&=2m+1-\lo(m).
+\end{align*}
+Then $\lo(n)$ and $\hi(n)$ are the least and greatest number of letter changes in a factor of $\tm$ of length $n+1$, every integer in between also occurs, and for every $n\ge1$
+\[
+\rho(4n+2)-\rho(4n)=(\hi(n)\bmod 2)-(\lo(n)\bmod 2).
+\]
+\end{theorem}
+
+The four identities also hold at $m=0$, by direct substitution of the initial values; we restrict the definition to $m\ge 1$ only because at $m=0$ they do not determine the initial values. When the difference in Theorem~\ref{thm:main} is nonzero it equals $+1$ exactly when $\hi(n)$ is odd and $\lo(n)$ is even, and $-1$ exactly when $\lo(n)$ is odd and $\hi(n)$ is even. Writing $p(n)=\lo(n)\bmod 2$ and $q(n)=\hi(n)\bmod2$, the identities give, for $m\ge 0$,
+\[
+p(2m)=q(m),\quad q(2m)=p(m),\quad p(2m+1)=1-q(m+1),\quad q(2m+1)=1-p(m)\pmod 2,
+\]
+so the vector $(p(n),q(n),p(n+1),q(n+1))\in\mathbb{F}_2^4$ at $2n$ and at $2n+1$ is a fixed function of its value at $n$, and the sign sequence is $2$-automatic. Combined with~\eqref{eq:11}, which is proved in~\cite{Omega}, Theorem~\ref{thm:main} gives $p(n)\ne q(n)$ if and only if $t_n\ne t_{3n}$ for $n\ge1$.
+
+\begin{theorem}\label{thm:closed}
+For every $L\ge0$, with $\lo=\lo(L)$ and $\hi=\hi(L)$,
+\[
+\rho(L+1)=(\hi-\lo+1)+\Big\lfloor\frac{\hi+2}{2}\Big\rfloor-\Big\lfloor\frac{\lo+1}{2}\Big\rfloor
+=\frac{3(\hi-\lo)+4-(\hi\bmod2)-(\lo\bmod2)}{2}.
+\]
+For every $n\ge1$,
+\[
+\rho(4n)=\rho(n+1)+1+(\lo(n)\bmod 2),\qquad \rho(4n+2)=\rho(n+1)+1+(\hi(n)\bmod 2).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:reg}
+The sequence $\rho$ is $2$-regular and unbounded; in particular it is not $k$-automatic for any $k\ge2$.
+\end{corollary}
+
+Unboundedness and non-automaticity were deduced first in~\cite{Omega}, without a machine-checked proof; we include them because they follow from Theorem~\ref{thm:closed} in one line and are now kernel-checked. To our knowledge, the sign formula, Theorem~\ref{thm:closed} and the $2$-regularity of $\rho$ have not appeared before.
+
+\section{Letter changes}\label{sec:changes}
+
+Let $d(j)=1$ if $t_j\ne t_{j+1}$ and $d(j)=0$ otherwise. Since $t_{2j}=t_j$ and $t_{2j+1}=1-t_j$,
+\begin{equation}\label{eq:d}
+d(2j)=1,\qquad d(2j+1)=1-d(j)\qquad(j\ge0),
+\end{equation}
+so $d$ is the period-doubling word. For $L,s\ge0$ let $a(L,s)=\sum_{i<L}d(s+i)$ be the number of letter changes in the factor $t_s\cdots t_{s+L}$ of length $L+1$.
+
+\begin{lemma}\label{lem:window}
+For all $m,s\ge0$:
+\begin{align*}
+a(2m,2s)+a(m,s)&=2m, & a(2m,2s+1)+a(m,s)&=2m,\\
+a(2m+1,2s)+a(m,s)&=2m+1, & a(2m+1,2s+1)+a(m+1,s)&=2m+1.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Split each window into even and odd indices and apply~\eqref{eq:d}: each even index contributes $1$, and an odd index $2(s+i)+1$ contributes $1-d(s+i)$. For $a(2m,2s)$ and $a(2m,2s+1)$ there are $m$ even and $m$ odd indices, and the odd ones run over a window of length $m$ at $s$, so each sum is $2m-a(m,s)$. For $a(2m+1,2s)$ there are $m+1$ even and $m$ odd indices, giving $2m+1-a(m,s)$. For $a(2m+1,2s+1)$ there are $m$ even and $m+1$ odd indices, and the odd ones run over a window of length $m+1$ at $s$, giving $2m+1-a(m+1,s)$.
+\end{proof}
+
+Let $A(L)=\{a(L,s):s\ge0\}$.
+
+\begin{proposition}\label{prop:interval}
+$A(L)=[\lo(L),\hi(L)]\cap\mathbb{Z}$ for every $L\ge0$.
+\end{proposition}
+\begin{proof}
+We have $A(0)=\{0\}$, and $A(1)=\{0,1\}$ since $d(0)=1$ and $d(1)=0$. Let $L\ge2$ and assume the claim below $L$. If $L=2m$, Lemma~\ref{lem:window} gives $A(2m)=2m-A(m)=[2m-\hi(m),2m-\lo(m)]$. If $L=2m+1$, then $m$ and $m+1$ are both smaller than $L$, and Lemma~\ref{lem:window} gives $A(2m+1)=(2m+1-A(m))\cup(2m+1-A(m+1))$. Since $a(m+1,s)=a(m,s)+d(s+m)\in\{a(m,s),a(m,s)+1\}$, we have $\lo(m)\le\lo(m+1)\le\hi(m)+1$ and $\hi(m)\le\hi(m+1)$. Hence the intervals $[2m+1-\hi(m),2m+1-\lo(m)]$ and $[2m+1-\hi(m+1),2m+1-\lo(m+1)]$ overlap or abut, and their union is $[2m+1-\hi(m+1),\,2m+1-\lo(m)]$. These are the stated recursions.
+\end{proof}
+
+Using the identities at $m=0$ where needed, applying the recursion twice gives, for every $n\ge1$,
+\begin{equation}\label{eq:4n}
+(\lo,\hi)(4n+1)=(2n+\lo(n),\,2n+1+\hi(n)),\qquad (\lo,\hi)(4n-1)=(2n-1+\lo(n),\,2n+\hi(n)).
+\end{equation}
+
+\section{Counting reduced classes}
+
+The reduction of the factor $t_s\cdots t_{s+L}$ is the alternating word of length $r=a(L,s)+1$ beginning with $t_s$. Its Parikh vector is $(\lceil r/2\rceil,\lfloor r/2\rfloor)$ or its reverse according to the first letter, and its length is $r$. Factors with different numbers of runs are therefore never identified, and there is one class with $r$ runs when $r$ is even and at most two when $r$ is odd.
+
+For odd $r$ both classes occur. By Proposition~\ref{prop:interval}, every integer $r$ with $\lo(L)+1\le r\le\hi(L)+1$ equals $a(L,s)+1$ for some $s$. Choose $K$ with $2^K>s+L$. Then $t_{2^K+x}=1-t_x$ for $x<2^K$, so the factor at $2^K+s$ is the letterwise complement of the factor at $s$: it has the same number of runs and the opposite first letter. Writing $w(r)=1+(r\bmod 2)$, we obtain
+\begin{equation}\label{eq:sum}
+\rho(L+1)=\sum_{r=\lo(L)+1}^{\hi(L)+1} w(r)\qquad(L\ge0).
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By~\eqref{eq:sum} and~\eqref{eq:4n},
+\[
+\rho(4n+2)=\sum_{r=2n+\lo(n)+1}^{2n+\hi(n)+2}w(r),\qquad \rho(4n)=\sum_{r=2n+\lo(n)}^{2n+\hi(n)+1}w(r).
+\]
+The two ranges differ by dropping $r=2n+\lo(n)$ and adding $r=2n+\hi(n)+2$. Since $2n$ and $2n+2$ are even and $w$ depends only on parity, the difference is $w(\hi(n))-w(\lo(n))=(\hi(n)\bmod2)-(\lo(n)\bmod2)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:closed}]
+Summing $w(r)=1+(r\bmod2)$ over $\lo+1\le r\le\hi+1$ gives $\hi-\lo+1$ plus the number of odd integers in that range, which is $\lfloor(\hi+2)/2\rfloor-\lfloor(\lo+1)/2\rfloor$. The second expression follows from $\lfloor x/2\rfloor=(x-(x\bmod 2))/2$ and $(\lo+1)\bmod 2=1-(\lo\bmod 2)$.
+
+For the recursion, take $L=4n-1$. By~\eqref{eq:4n}, $\lo(L)=2n-1+\lo(n)$ and $\hi(L)=2n+\hi(n)$, so $\hi(L)-\lo(L)+1=\hi(n)-\lo(n)+2$, $\lfloor(\hi(L)+2)/2\rfloor=n+\lfloor(\hi(n)+2)/2\rfloor$ and $\lfloor(\lo(L)+1)/2\rfloor=n+\lfloor\lo(n)/2\rfloor$. Hence
+\[
+\rho(4n)=(\hi(n)-\lo(n)+2)+\Big\lfloor\frac{\hi(n)+2}{2}\Big\rfloor-\Big\lfloor\frac{\lo(n)}{2}\Big\rfloor .
+\]
+Subtracting the closed form for $\rho(n+1)$ and using $\lfloor(\lo+1)/2\rfloor-\lfloor\lo/2\rfloor=\lo\bmod2$ gives $\rho(4n)=\rho(n+1)+1+(\lo(n)\bmod 2)$. The formula for $\rho(4n+2)$ then follows from Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:reg}]
+\emph{Unboundedness.} Let $b_0=1$ and $b_{j+1}=4b_j+1$. By~\eqref{eq:4n}, $\hi(b_j)-\lo(b_j)=j+1$, so Theorem~\ref{thm:closed} gives $\rho(b_j+1)\ge j+2$. A $k$-automatic sequence takes finitely many values~\cite{AS03}, so $\rho$ is not $k$-automatic.
+
+\emph{Regularity.} Using the identities at $m=0$, for every $n\ge0$ the vector $V(n)=(\lo(n),\hi(n),\lo(n+1),\hi(n+1),n,1)$ satisfies $V(2n)=M_0V(n)$ and $V(2n+1)=M_1V(n)$ for fixed integer matrices $M_0,M_1$: each entry of $V(2n)$ and $V(2n+1)$ is one of $\lo(2n+i),\hi(2n+i)$ for $i\in\{0,1,2\}$, $2n+i$, or $1$, and the recursion expresses each of these as an integer combination of the entries of $V(n)$. Hence $\lo$ and $\hi$ are $2$-regular~\cite{AS92}. The parities $p,q$ are $2$-automatic, hence $2$-regular~\cite{AS92}. By Theorem~\ref{thm:closed}, $u(L)=2\rho(L+1)=3(\hi(L)-\lo(L))+4-q(L)-p(L)$ is an integer combination of $2$-regular sequences, hence $2$-regular.
+
+Set $\rho(0)=0$ for this argument. Write $D_if(n)=f(2n+i)$, and let $Tf(0)=0$ and $Tf(n+1)=f(n)$. If $f$ lies in a finitely generated $\mathbb{Z}$-module $M$ of sequences stable under $D_0$ and $D_1$, then $Tf$ lies in the finitely generated stable module $M+TM$, because $D_0Tf=TD_1f$ and $D_1Tf=D_0f$. Since $2\rho=Tu$, the sequence $2\rho$ is $2$-regular. Finally, multiplication by $2$ commutes with $D_0,D_1$ and is injective on $\mathbb{Z}$-valued sequences, so it maps the $\mathbb{Z}$-module generated by the $2$-kernel of $\rho$ isomorphically onto the module generated by the $2$-kernel of $2\rho$, which is finitely generated. Hence $\rho$ is $2$-regular.
+\end{proof}
+
+\section{Formal verification}
+
+The following statements are kernel-checked in Lean~4 (v4.33.1) with Mathlib (the version pinned by \path{google-deepmind/formal-conjectures} at commit \texttt{9097e2f}), and depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}:
+\begin{itemize}
+\item \texttt{alternations\_eq\_Icc}: Proposition~\ref{prop:interval};
+\item \texttt{rho\_succ}: formula~\eqref{eq:sum};
+\item \texttt{rho\_sign}: Theorem~\ref{thm:main};
+\item \texttt{rho\_closed}, \texttt{rho\_four\_mul}, \texttt{rho\_four\_mul\_rec}: Theorem~\ref{thm:closed};
+\item \texttt{rho\_unbounded}: for every $M$ there is $L$ with $M<\rho(L)$.
+\end{itemize}
+In the formalization, $\rho(L)$ is the number of distinct multisets of letters of the run-reduced length-$L$ factors (two finite words are rearrangements of each other exactly when their multisets of letters agree), and the Thue--Morse word is checked against binary digit sums. The $2$-regularity argument and the step from unboundedness to non-automaticity are not formalized. Independently, the closed form of Theorem~\ref{thm:closed} agrees with a direct count of reduced classes for $1\le n\le120$, and the sign formula and the recursion for $\rho(4n)$ agree with direct computation from the recursion for $n<16384$. The source is at \url{https://github.com/alchemist2014/thue-morse-reduced-abelian-sign} (commit \texttt{22ab6ed}).
+
+\section*{Use of AI tools}
+
+The author selected the problem and directed the project. The mathematical arguments, the Lean formalization and the text of this note were produced with the AI system Claude Opus~5.5 (Anthropic), running in Claude Code, under the author's direction. The formal results were rebuilt from a fresh clone of the repository. The $2$-regularity argument and the discussion of earlier work are not machine-checked. The author takes responsibility for the content.
+
+\section*{Acknowledgements}
+
+We thank the authors of~\cite{CCR} for posing the problem, and the Omega Institute \texttt{trureturing} project for its earlier formalization of the odd recurrence and of~\eqref{eq:11}.
+
+\begin{thebibliography}{9}
+\bibitem{AS92} J.-P. Allouche and J. Shallit, The ring of $k$-regular sequences, \emph{Theoret. Comput. Sci.} \textbf{98} (1992), 163--197.
+\bibitem{AS03} J.-P. Allouche and J. Shallit, \emph{Automatic Sequences: Theory, Applications, Generalizations}, Cambridge University Press, 2003.
+\bibitem{BCRF} F. Blanchet-Sadri, J. D. Currie, N. Rampersad and N. Fox, Abelian complexity of fixed point of morphism $0\mapsto012$, $1\mapsto02$, $2\mapsto1$, \emph{Integers} \textbf{14} (2014), A11.
+\bibitem{CCR} J. M. Campbell, J. D. Currie and N. Rampersad, Reduced complexities for sequences over finite alphabets, \emph{Integers} \textbf{26} (2026), A34; arXiv:2509.16034.
+\bibitem{Gr} F. Greinecker, On the $2$-abelian complexity of Thue--Morse subwords, arXiv:1404.3906.
+\bibitem{KSZ} J. Karhumäki, A. Saarela and L. Q. Zamboni, Variations of the Morse--Hedlund theorem for $k$-abelian equivalence, in \emph{Developments in Language Theory (DLT 2014)}, Lecture Notes in Comput. Sci. \textbf{8633}, Springer, 2014, 203--214.
+\bibitem{Omega} The Omega Institute, \texttt{trureturing}, \url{https://github.com/the-omega-institute/trureturing}: files \path{D5/S1/Words/Complexity/ThueMorseReducedAbelianOdd.lean} and \path{ThueMorseReducedAbelianEven.lean}, and notes \path{Library/Words/campbell2025reduced.md} (commit \texttt{96baee8}, September 2026).
+\bibitem{PRRV} A. Parreau, M. Rigo, E. Rowland and \'E. Vandomme, A new approach to the $2$-regularity of the $\ell$-abelian complexity of $2$-automatic sequences, \emph{Electron. J. Combin.} \textbf{22} (2015), \#P1.27.
+\end{thebibliography}
+
+\end{document}
